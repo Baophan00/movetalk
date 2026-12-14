@@ -19,3 +19,29 @@ for (const c of cards) {
   assert.ok(!JSON.stringify(c).includes("undefined"));
 }
 console.log("All five Foundation 1 groups passed");
+import { readFileSync } from "node:fs";
+const clips = JSON.parse(
+  readFileSync(new URL("./clips.json", import.meta.url)),
+);
+const seen = new Set();
+for (const card of cards) {
+  const spoken = [
+    card.en,
+    card.q,
+    card.chunk?.[0],
+    card.contrast?.[0],
+    ...(card.more || []),
+    ...(card.chain || []),
+    ...(card.lines || []).filter((_, i) => i % 3 !== 1),
+  ].filter(Boolean);
+  for (const text of spoken) {
+    assert.ok(clips[text], text);
+    seen.add(text);
+  }
+}
+assert.equal(seen.size, Object.keys(clips).length);
+assert.equal(
+  groups[0].filter((c) => !c.en.includes(" ") && !c.chunk).length,
+  0,
+);
+console.log(seen.size, "spoken prompts covered");

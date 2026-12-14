@@ -241,3 +241,17 @@ export const groups = [vocab, reflex, expand, quick, talk].map((g, m) =>
 );
 export const cards = groups.flat();
 
+const chunks = rows(`
+work near here|làm việc gần đây
+live in Da Nang|sống ở Đà Nẵng
+like quiet cafés|thích quán cà phê yên tĩnh
+cook after work|nấu ăn sau giờ làm
+Are you busy right now?|Bây giờ bạn có bận không?
+I'm tired after work.|Tôi mệt sau giờ làm.
+Are you free after lunch?|Sau bữa trưa bạn có rảnh không?
+I'm ready for class.|Tôi sẵn sàng vào học rồi.
+work nearby|làm việc gần đây
+`);
+[0, 1, 2, 3, 4, 5, 6, 7, 16].forEach(
+  (i, j) => (groups[0][i].chunk = chunks[j]),
+);

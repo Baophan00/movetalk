@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { groups, cards } from "./lesson";
 import "./reflex.css";
+import clips from "./clips.json";
 const names = [
   "Vocabulary & Phrases",
   "Sentence Reflex",
@@ -99,7 +100,7 @@ function Recorder({ stop }) {
     }
   }
   return (
-    <div className="rxrec">
+    <div className="rxrec" title="Bản ghi tự xóa khi chuyển thẻ">
       <button disabled={mode === "wait"} onClick={record}>
         {mode === "on" ? <Square /> : <Mic />}
         {mode === "on"
@@ -165,6 +166,21 @@ export default function Reflex({
       W("Không thể lưu tiến độ trên thiết bị.");
     }
   }, [s]);
+  const modal = useRef(null);
+  const [speaker, setSpeaker] = useState(null);
+  const [motion, move] = useState(0);
+  const gender = speaker || voice?.() || "female";
+  React.useLayoutEffect(() => {
+    if (view !== "learn") return;
+    const dialog = modal.current;
+    dialog.showModal();
+    const before = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.documentElement.style.overflow = before;
+    };
+  }, [view]);
   function stop() {
     active.current++;
     player.current?.pause();
@@ -175,7 +191,11 @@ export default function Reflex({
   function say(text, done, skip = false) {
     stop();
     let a = active.current;
-    const src = !skip && clipFor?.(text);
+    const src =
+      !skip &&
+      (clips[text]
+        ? "/audio/l01/" + (gender === "male" ? "m" : "f") + clips[text] + ".mp3"
+        : clipFor?.(text));
     if (src) {
       const audio = (player.current = new Audio(src));
       audio.playbackRate = s.slow ? 0.8 : 1;
@@ -203,7 +223,7 @@ export default function Reflex({
     const voices = speechSynthesis
       .getVoices()
       .filter((v) => /^en[-_]US/i.test(v.lang));
-    const male = voice?.() === "male";
+    const male = gender === "male";
     u.voice =
       voices.find((v) =>
         (male ? /David|Guy|Alex|Daniel/i : /Samantha|Jenny|Aria|Zira/i).test(
@@ -252,7 +272,7 @@ export default function Reflex({
   function page(v) {
     clear();
     go(v);
-    window.scrollTo(0, 0);
+    if (v !== "learn") window.scrollTo({ top: 0, behavior: "instant" });
   }
   function start(g, label) {
     let list = g.slice(0, 10).map((x) => x.id);
@@ -305,7 +325,7 @@ export default function Reflex({
       B({ good, retry, total: s.total });
       go("done");
     }
-    window.scrollTo(0, 0);
+    move((n) => n + 1);
   }
   const scene = c?.m === 4,
     quick = c?.m === 3,
@@ -487,203 +507,246 @@ export default function Reflex({
     const audio = [
       ...(prompt ? [prompt] : []),
       ...(c.chain || [answer]),
+      ...(c.chunk ? [c.chunk[0]] : []),
       ...(c.more || []),
     ];
     learning = (
-      <div className="rxstudy" style={{ "--accent": colors[c.m] }}>
-        <div className="rxtop">
-          {mini("Về bài học", X, () => page("home"))}
-          <b>{names[c.m]}</b>
-          {mini(
-            bookmark ? "Bỏ lưu" : "Lưu thẻ",
-            Bookmark,
-            () =>
-              patch({
-                saved: bookmark
-                  ? saved.filter((id) => id !== c.id)
-                  : [...saved, c.id],
-              }),
-            bookmark,
-          )}
-        </div>
-        <div className="rxtop">
-          <small>{s.label}</small>
-          <small>
-            {s.total - q.length} / {s.total} xong
-          </small>
-        </div>
-        {meter(s.total - q.length, s.total)}
-        <article
-          className="rxcard"
-          key={c.id + step}
-          onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            let dx = e.changedTouches[0].clientX - touch.current;
-            if (Math.abs(dx) > 85) rate(dx > 0 ? 2 : 0);
-          }}
-        >
+      <dialog
+        ref={modal}
+        className="rxmodal"
+        aria-label="Luyện phản xạ"
+        onCancel={(e) => {
+          e.preventDefault();
+          page("home");
+        }}
+      >
+        <div className="rxstudy" style={{ "--accent": colors[c.m] }}>
           <div className="rxtop">
-            <span className="rxeyebrow">
-              {c.extra ? "MỞ RỘNG" : "TRỌNG TÂM"} · L01
-            </span>
+            {mini("Về bài học", X, () => page("home"))}
+            <b>{names[c.m]}</b>
+            {mini(
+              bookmark ? "Bỏ lưu" : "Lưu thẻ",
+              Bookmark,
+              () =>
+                patch({
+                  saved: bookmark
+                    ? saved.filter((id) => id !== c.id)
+                    : [...saved, c.id],
+                }),
+              bookmark,
+            )}
+          </div>
+          <div className="rxtop">
+            <small>{s.label}</small>
+            <small>
+              {s.total - q.length} / {s.total} xong
+            </small>
+          </div>
+          {meter(s.total - q.length, s.total)}
+          <div className="rxstage" key={c.id + ":" + step + ":" + motion}>
+            <article
+              className={"rxcard" + (flip ? " flipped" : "")}
+              onClick={(e) => {
+                if (!e.target.closest("button,audio")) reveal();
+              }}
+              onTouchStart={(e) => (touch.current = e.touches[0])}
+              onTouchEnd={(e) => {
+                let dx = e.changedTouches[0].clientX - touch.current.clientX;
+                if (
+                  Math.abs(dx) <
+                  Math.abs(e.changedTouches[0].clientY - touch.current.clientY)
+                )
+                  return;
+                if (Math.abs(dx) > 85) rate(dx > 0 ? 2 : 0);
+              }}
+            >
+              <section
+                className="rxface rxfront"
+                inert={flip}
+                aria-hidden={flip}
+              >
+                <div className="rxbody">
+                  <span className="rxeyebrow">
+                    {c.extra ? "MỞ RỘNG" : "TRỌNG TÂM"} · L01
+                  </span>
+                  {listen && (
+                    <>
+                      <h3>
+                        {scene
+                          ? c.title + " · " + (step + 1) + "/3"
+                          : "Nghe và trả lời"}
+                      </h3>
+                      <button
+                        className="rxlisten"
+                        onClick={playing ? stop : show}
+                      >
+                        {playing ? <Pause /> : <Headphones />}
+                        {playing
+                          ? "Dừng nghe"
+                          : scene
+                            ? "Nghe bạn nói"
+                            : "Nghe câu hỏi"}
+                      </button>
+                      {timer !== null && (
+                        <small>
+                          {timer
+                            ? timer + " giây"
+                            : "Thử thêm một chi tiết nhé!"}
+                        </small>
+                      )}
+                    </>
+                  )}
+                  <h2>{scene ? c.lines[step * 3 + 1] : c.vi}</h2>
+                  {c.steps && (
+                    <p>
+                      1. Thêm ý “{c.steps[0]}”<br />
+                      2. Nói lại với ý “{c.steps[1]}”
+                    </p>
+                  )}
+                  {!listen && (
+                    <small>
+                      {c.m === 2
+                        ? "Nói cả ba câu trước khi lật thẻ."
+                        : "Thử nói bằng tiếng Anh trước khi lật thẻ."}
+                    </small>
+                  )}
+                  {hint ? (
+                    <p>{listen ? prompt : c.hint}</p>
+                  ) : (
+                    <button className="rxhint" onClick={() => H(true)}>
+                      <Lightbulb />
+                      {listen ? "Xem lời thoại" : "Gợi ý"}
+                    </button>
+                  )}
+                </div>
+              </section>
+              <section
+                className="rxface rxback"
+                inert={!flip}
+                aria-hidden={!flip}
+              >
+                <div className="rxbody">
+                  {listen && <p>{prompt}</p>}
+                  {c.chain ? (
+                    c.chain.map((x, i) =>
+                      line(x, ["Câu gốc", "Thêm chi tiết", "Câu mở rộng"][i]),
+                    )
+                  ) : (
+                    <>
+                      <h2>
+                        {answer} {mini("Nghe mẫu", Volume2, () => say(answer))}
+                      </h2>
+                      {c.ipa && <p>/{c.ipa}/</p>}
+                      <small>{scene ? c.lines[step * 3 + 1] : c.vi}</small>
+                      {c.chunk && line(c.chunk[0], "Cụm dùng ngay", c.chunk[1])}
+                      {c.note && <p>{c.note}</p>}
+                      {c.more?.map((x, i) =>
+                        line(
+                          x,
+                          (quick
+                            ? ["Cách trả lời khác", "Hỏi tiếp"]
+                            : c.m === 0
+                              ? ["Đời sống", "Công việc"]
+                              : ["Trả lời có", "Trả lời không"])[i],
+                          c.translations?.[i],
+                        ),
+                      )}
+                      {c.contrast &&
+                        line(c.contrast[0], "So sánh cách nói", c.contrast[1])}
+                    </>
+                  )}
+                  <button
+                    className="rxhint"
+                    onClick={playing ? stop : () => playList(audio)}
+                  >
+                    <AudioLines />
+                    {playing ? "Dừng nghe" : "Nghe cả thẻ"}
+                  </button>
+                </div>
+              </section>
+            </article>
+          </div>
+          <div className="rxtools">
+            <button
+              title="Đổi giọng đọc"
+              onClick={() => {
+                stop();
+                setSpeaker(gender === "male" ? "female" : "male");
+              }}
+            >
+              {gender === "male" ? "US Nam" : "US Nữ"}
+            </button>
             <button onClick={() => patch({ slow: !s.slow })}>
               {s.slow ? "0.8×" : "1×"}
             </button>
+            <Recorder stop={stop} key={c.id + step + ":" + motion} />
           </div>
-          {listen && (
-            <>
-              <h3>
-                {scene
-                  ? c.title + " · " + (step + 1) + "/3"
-                  : "Nghe và trả lời"}
-              </h3>
-              <button className="rxlisten" onClick={playing ? stop : show}>
-                {playing ? <Pause /> : <Headphones />}
-                {playing
-                  ? "Dừng nghe"
-                  : scene
-                    ? "Nghe bạn nói"
-                    : "Nghe câu hỏi"}
-              </button>
-              {timer !== null && (
-                <small>
-                  {timer ? timer + " giây" : "Thử thêm một chi tiết nhé!"}
-                </small>
-              )}
-            </>
-          )}
-          <div
-            className="rxbody"
-            key={String(flip)}
-            onClick={(e) => {
-              if (!listen && !e.target.closest("button")) reveal();
-            }}
-          >
+          <div className="rxactions">
             {!flip ? (
-              <>
-                <h2>{scene ? c.lines[step * 3 + 1] : c.vi}</h2>
-                {c.steps && (
-                  <p>
-                    1. Thêm ý “{c.steps[0]}”<br />
-                    2. Nói lại với ý “{c.steps[1]}”
-                  </p>
-                )}
-                {!listen && (
-                  <small>
-                    {c.m === 2
-                      ? "Nói cả ba câu trước khi lật thẻ."
-                      : "Thử nói bằng tiếng Anh trước khi lật thẻ."}
-                  </small>
-                )}
-                {hint ? (
-                  <p>{listen ? prompt : c.hint}</p>
-                ) : (
-                  <button className="rxhint" onClick={() => H(true)}>
-                    <Lightbulb />
-                    {listen ? "Xem lời thoại" : "Gợi ý"}
-                  </button>
-                )}
-              </>
+              <button className="rxprimary wide" onClick={reveal}>
+                <Repeat2 />
+                {listen ? "Xem câu mẫu" : "Lật thẻ"}
+              </button>
             ) : (
               <>
-                {listen && <p>{prompt}</p>}
-                {c.chain ? (
-                  c.chain.map((x, i) =>
-                    line(x, ["Câu gốc", "Thêm chi tiết", "Câu mở rộng"][i]),
-                  )
+                {scene && step < 2 ? (
+                  <button
+                    className="rxprimary wide"
+                    onClick={() => {
+                      stop();
+                      F(false);
+                      H(false);
+                      P(step + 1);
+                    }}
+                  >
+                    Lượt thoại tiếp theo
+                  </button>
                 ) : (
-                  <>
-                    <h2>
-                      {answer} {mini("Nghe mẫu", Volume2, () => say(answer))}
-                    </h2>
-                    {c.ipa && <p>/{c.ipa}/</p>}
-                    <small>{scene ? c.lines[step * 3 + 1] : c.vi}</small>
-                    {c.note && <p>{c.note}</p>}
-                    {c.more?.map((x, i) =>
-                      line(
-                        x,
-                        (quick
-                          ? ["Cách trả lời khác", "Hỏi tiếp"]
-                          : c.m === 0
-                            ? ["Đời sống", "Công việc"]
-                            : ["Trả lời có", "Trả lời không"])[i],
-                        c.translations?.[i],
-                      ),
+                  <div className="rxrate">
+                    {["Chưa nói được", "Còn chậm", "Phản xạ tốt"].map(
+                      (x, i) => {
+                        let I = [RotateCcw, Clock3, Check][i];
+                        return (
+                          <button key={i} onClick={() => rate(i)}>
+                            <I />
+                            {x}
+                            <small>
+                              {
+                                [
+                                  "Ôn lại",
+                                  "Ngày mai",
+                                  [3, 7, 14, 30][
+                                    Math.min(3, score[c.id]?.level || 0)
+                                  ] + " ngày",
+                                ][i]
+                              }
+                            </small>
+                          </button>
+                        );
+                      },
                     )}
-                    {c.contrast &&
-                      line(c.contrast[0], "So sánh cách nói", c.contrast[1])}
-                  </>
+                  </div>
                 )}
-                <button
-                  className="rxhint"
-                  onClick={playing ? stop : () => playList(audio)}
-                >
-                  <AudioLines />
-                  {playing ? "Dừng nghe" : "Nghe cả thẻ"}
-                </button>
               </>
             )}
           </div>
-        </article>
-        <Recorder stop={stop} key={c.id + step} />
-        <small>
-          Ghi âm chỉ để nghe lại, tự xóa khi chuyển thẻ hoặc lượt thoại.
-        </small>
-        {!flip ? (
-          <button className="rxprimary wide" onClick={reveal}>
-            <Repeat2 />
-            {listen ? "Xem câu mẫu" : "Lật thẻ"}
+          <button className="rxagain" onClick={reveal}>
+            {flip ? "Lật lại" : "Chạm thẻ để lật"}
           </button>
-        ) : (
-          <>
-            {scene && step < 2 ? (
-              <button
-                className="rxprimary wide"
-                onClick={() => {
-                  stop();
-                  F(false);
-                  H(false);
-                  P(step + 1);
-                }}
-              >
-                Lượt thoại tiếp theo
-              </button>
-            ) : (
-              <div className="rxrate">
-                {["Chưa nói được", "Còn chậm", "Phản xạ tốt"].map((x, i) => {
-                  let I = [RotateCcw, Clock3, Check][i];
-                  return (
-                    <button key={i} onClick={() => rate(i)}>
-                      <I />
-                      {x}
-                      <small>
-                        {
-                          [
-                            "Ôn lại",
-                            "Ngày mai",
-                            [3, 7, 14, 30][
-                              Math.min(3, score[c.id]?.level || 0)
-                            ] + " ngày",
-                          ][i]
-                        }
-                      </small>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <button className="rxhint" onClick={reveal}>
-              Thử lại
+          {warn && (
+            <button className="rxnotice" onClick={() => W("")}>
+              {warn}
+              <X />
             </button>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      </dialog>
     );
   }
   return (
     <div className={"rx " + (s.dark ? "rxdark" : "")}>
       <div className="rxinner">
-        {warn && (
+        {warn && view !== "learn" && (
           <button className="rxnotice" onClick={() => W("")}>
             {warn}
             <X />
