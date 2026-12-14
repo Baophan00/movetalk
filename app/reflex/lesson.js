@@ -255,3 +255,8 @@ work nearby|làm việc gần đây
 [0, 1, 2, 3, 4, 5, 6, 7, 16].forEach(
   (i, j) => (groups[0][i].chunk = chunks[j]),
 );
+const accents =
+  "work|busy|tea|home|break|hungry|live|teacher|often|new|cook|tired|quiet cafés|free|time|ready|coffee|work|eat out|drink|free|early|late|tired|weekends|home|alone|tired|go|coffee".split(
+    "|",
+  );
+groups[1].forEach((card, i) => (card.stress = accents[i]));

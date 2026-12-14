@@ -705,3 +705,217 @@
     transition: none;
   }
 }
+.rx .rxtabs,
+.rx .rxdays {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  background: var(--soft);
+  border-radius: 16px;
+  margin: 18px 0;
+}
+.rx .rxtabs button,
+.rx .rxdays button {
+  flex: 1;
+  padding: 11px 4px;
+  border-radius: 12px;
+}
+.rx .rxtabs [aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 2px 8px #123a2914;
+}
+.rx .rxdays {
+  background: none;
+  padding: 0;
+  gap: 10px;
+}
+.rx .rxdays button {
+  border: 1px solid var(--edge);
+  background: var(--paper);
+}
+.rx .rxdays [aria-pressed="true"] {
+  background: #195e48;
+  color: white;
+}
+.rx .rxdays svg {
+  width: 16px;
+}
+.rx .rxplan .rxtop {
+  margin-bottom: 8px;
+}
+.rx .rxplan .rxtop small {
+  white-space: nowrap;
+}
+.rx .rxguide {
+  font-size: 14px;
+  margin: 14px 0;
+}
+.rx button.rxpart {
+  display: flex;
+  gap: 14px;
+  text-align: left;
+  padding: 15px 17px;
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  margin-bottom: 10px;
+}
+.rx .rxpart i {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-style: normal;
+  flex: none;
+}
+.rx .rxpart div {
+  flex: 1;
+}
+.rx .rxpart b {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+.rx .rxpart span {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.rx .rxpart.recommended {
+  border-color: #429273;
+}
+.rx .rxpart.recommended i {
+  background: #195e48;
+  color: white;
+}
+.rx .rxplan > small {
+  text-align: center;
+  padding-top: 8px;
+}
+.rx .rxclock {
+  margin: 2px auto;
+  padding: 5px 12px;
+  color: #146245;
+  background: #e7f5ef;
+  gap: 11px;
+  border-radius: 32px;
+  min-width: 181px;
+}
+.rx .rxclock.over {
+  background: #fff2dd;
+  color: #98480f;
+}
+.rx .rxclock span {
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, white 80%, transparent 82%),
+    conic-gradient(currentColor var(--time), #dce6df 0);
+}
+.rx .rxclock svg {
+  width: 16px;
+}
+.rx .rxchallenge {
+  max-width: 560px;
+  margin: auto;
+  padding: 24px;
+  background: var(--paper);
+  border-radius: 24px;
+}
+.rx .rxchallenge > button:first-child {
+  margin: 0 0 20px;
+  padding: 0;
+}
+.rx .rxchallenge h2 {
+  margin: 10px 0;
+}
+.rx .rxchallenge label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  padding: 10px 0;
+}
+.rx .rxchallenge input {
+  width: 18px;
+  height: 18px;
+  accent-color: #19664e;
+  flex: none;
+}
+.rx .rxchallenge b {
+  display: block;
+  margin: 18px 0 8px;
+}
+.rx .rxchallenge .rxrec {
+  justify-content: flex-start;
+}
+.rx .rxnext {
+  margin: 18px auto;
+}
+.rx .rxnext .rxprimary {
+  margin: 12px auto;
+}
+.rx .rxstudy .rxtools {
+  gap: 6px;
+}
+@media (max-width: 540px) {
+  .rx .rxstudy .rxtools button {
+    font-size: 12px;
+    padding: 9px 7px;
+  }
+  .rx .rxstudy .rxtools .rxrec:has(audio) audio {
+    width: 86px;
+  }
+  .rx .rxstudy .rxtools:has(audio) > button:nth-child(3) {
+    display: none;
+  }
+  .rx .rxpart b {
+    font-size: 15px;
+  }
+  .rx button.rxpart {
+    padding: 13px 10px;
+    gap: 10px;
+  }
+  .rx .rxpart i {
+    width: 30px;
+    height: 30px;
+  }
+  .rx .rxchallenge {
+    padding: 16px;
+  }
+}
+@media (max-height: 660px) {
+  .rx .rxfront .rxbody {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+  .rx .rxfront .rxeyebrow {
+    display: none;
+  }
+  .rx .rxfront h3,
+  .rx .rxfront h2 {
+    font-size: 18px;
+    margin: 4px 0;
+  }
+  .rx .rxfront .rxlisten,
+  .rx .rxfront .rxhint {
+    margin: 4px auto;
+    padding: 8px 14px;
+  }
+}
+.rx .rxsound {
+  background: var(--soft);
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--ink);
+  line-height: 1.65;
+}

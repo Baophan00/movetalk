@@ -45,3 +45,11 @@ assert.equal(
   0,
 );
 console.log(seen.size, "spoken prompts covered");
+import { plan, target } from "./plan.js";
+assert.deepEqual(plan.map(target), [30, 30, 24]);
+for (const day of plan)
+  for (const [, items] of day.steps) {
+    assert.ok(items.every((item) => cards.includes(item)));
+    assert.equal(new Set(items).size, items.length);
+  }
+for (const c of groups[1]) assert.ok(c.en.includes(c.stress));
