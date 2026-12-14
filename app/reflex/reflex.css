@@ -1,0 +1,472 @@
+.rx {
+  --ink: #193e34;
+  --muted: #596d65;
+  --paper: #fff;
+  --edge: #dce6df;
+  --accent: #197255;
+  --soft: #e5f3ec;
+  background: #f5f8f5;
+  color: var(--ink);
+  font:
+    16px/1.5 "Be Vietnam Pro",
+    Inter,
+    system-ui,
+    sans-serif;
+  min-height: 80vh;
+}
+.rx:has(> .rxold) {
+  min-height: 0;
+  padding: 8px;
+}
+.rx.rxdark {
+  --ink: #effbf5;
+  --edge: #436257;
+  --muted: #b6cfc5;
+  --soft: #25483d;
+  --paper: #18352d;
+  background: #102820;
+}
+.rxinner {
+  max-width: 990px;
+  padding: 24px 30px 65px;
+  margin: auto;
+}
+.rx button,
+.rxstats,
+.rxtop,
+.rxbar,
+.rxline,
+.rxrec,
+.rxrate,
+.rxmode i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.rx button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  color: inherit;
+  border-radius: 15px;
+  cursor: pointer;
+  padding: 10px 14px;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.rx button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.rx button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.rx button:focus-visible {
+  outline: 3px solid #c68730;
+  outline-offset: 2px;
+}
+.rx button:hover:not(:disabled) {
+  box-shadow: 0 3px 15px #142c2514;
+}
+.rx svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.rx h1,
+.rx h2,
+.rx h3 {
+  font-weight: 750;
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+}
+.rx h1 {
+  font-size: clamp(28px, 3.2vw, 40px);
+}
+.rx h2 {
+  font-size: 22px;
+}
+.rx h3 {
+  font-size: 21px;
+  margin: 15px 0;
+}
+.rx small,
+.rx p {
+  color: var(--muted);
+  display: block;
+}
+.rx small {
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.rx p {
+  margin: 12px 0;
+}
+.rx .rxtop,
+.rx .rxline {
+  justify-content: space-between;
+}
+.rx .rxtop {
+  margin: 0 0 15px;
+  font-size: 14px;
+}
+.rxeyebrow {
+  font-size: 12px;
+  letter-spacing: 1.7px;
+  font-weight: 800;
+}
+.rx .rxmini {
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--soft);
+  min-width: 38px;
+}
+.rx .on svg {
+  fill: currentColor;
+}
+.rxhero {
+  background:
+    linear-gradient(
+      90deg,
+      #103f35 0%,
+      #103f35 35%,
+      #103f35d9 45%,
+      transparent 76%
+    ),
+    url(../public/hero/4.jpg) right 42% / 68% auto no-repeat,
+    #103f35;
+  color: white;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 28px 36px;
+}
+.rxhero > div {
+  width: 49%;
+}
+.rxhero h1 {
+  margin: 9px 0;
+}
+.rxhero p {
+  color: #e3f0e9;
+  margin: 8px 0 20px;
+  font-size: 15px;
+}
+.rxhero .rxeyebrow {
+  color: #c3efa4;
+}
+.rx .rxprimary {
+  background: #19664e;
+  color: white;
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.rxhero .rxprimary {
+  background: #d7f7a7;
+  color: #193d30;
+}
+.rx .rxbar {
+  margin: 16px 0 28px;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  padding: 16px 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  gap: 15px;
+}
+.rxbar > div,
+.rxmode > div {
+  flex: 1;
+  min-width: 0;
+}
+.rxbar button {
+  background: var(--soft);
+}
+.rxmeter {
+  background: var(--edge);
+  height: 6px;
+  border-radius: 10px;
+  margin-top: 9px;
+  overflow: hidden;
+}
+.rxmeter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 10px;
+}
+.rxgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.rx .rxmode {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 19px;
+  gap: 15px;
+  padding: 19px;
+  text-align: left;
+}
+.rx .rxmode:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.rxmode i {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  border-radius: 16px;
+  width: 52px;
+  height: 52px;
+}
+.rxmode i svg {
+  height: 25px;
+  width: 25px;
+}
+.rxmode b {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.rxmode .rxmeter {
+  height: 4px;
+}
+.rx .rxmix {
+  border-style: dashed;
+  background: var(--soft);
+}
+.rx .rxold {
+  margin: 18px auto 12px;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+}
+.rxinner > small {
+  text-align: center;
+}
+.rxstudy,
+.rxdone {
+  max-width: 610px;
+  margin: auto;
+  text-align: center;
+}
+.rxcard,
+.rxdone {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow: 0 12px 36px #1d493409;
+  border-radius: 26px;
+  padding: 20px 28px;
+  margin: 20px auto 15px;
+}
+.rxcard .rxeyebrow {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, white);
+  padding: 6px 12px;
+  border-radius: 18px;
+  letter-spacing: 1px;
+}
+.rxbody {
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  animation: rxturn 0.28s ease-out;
+}
+.rxbody h2 {
+  font-size: clamp(23px, 3vw, 32px);
+  margin: 6px 0;
+}
+.rxbody h2 .rxmini {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.rx .rxline {
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+  text-align: left;
+}
+.rx .rxhint,
+.rx .rxlisten {
+  margin: 10px auto;
+  color: var(--ink);
+  background: var(--soft);
+}
+.rx .rxlisten {
+  background: var(--accent);
+  color: white;
+  padding: 15px 24px;
+}
+.rx .rxrate {
+  margin-top: 15px;
+  align-items: stretch;
+}
+.rxrate button {
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 4px;
+  background: #ffe9e3;
+  color: #933821;
+}
+.rxrate button:nth-child(2) {
+  background: #fff1d1;
+  color: #795209;
+}
+.rxrate button:last-child {
+  background: #d4f3df;
+  color: #125339;
+}
+.rxrate small {
+  color: inherit;
+}
+.rx .rxrec {
+  flex-wrap: wrap;
+  margin: 12px auto;
+}
+.rxrec button {
+  border: 1px solid var(--edge);
+  background: var(--paper);
+}
+.rxrec audio {
+  height: 40px;
+  max-width: 100%;
+}
+.rx .wide {
+  width: 100%;
+  margin-top: 14px;
+}
+.rxdone {
+  padding: 50px 20px;
+}
+.rxdone > svg {
+  margin: 0 auto 22px;
+  width: 60px;
+  height: 60px;
+  color: #d79925;
+}
+.rxdone button {
+  margin: 20px auto;
+}
+.rx .rxnotice {
+  background: #ffefc7;
+  color: #633e0a;
+  margin-bottom: 12px;
+}
+@keyframes rxturn {
+  from {
+    opacity: 0.2;
+    transform: perspective(800px) rotateY(34deg);
+  }
+}
+@media (max-width: 900px) {
+  .rxgrid {
+    grid-template-columns: 1fr;
+  }
+  .rxinner {
+    padding: 15px 15px 60px;
+  }
+  .rxbar {
+    flex-wrap: wrap;
+  }
+  .rxbar > div {
+    flex-basis: 100%;
+  }
+  .rxbar button {
+    flex: 1;
+  }
+  .rxhero {
+    padding: 24px;
+    background-size: cover, cover;
+    background-position: center;
+  }
+  .rxhero > div {
+    width: 65%;
+  }
+  .rxhero p {
+    font-size: 14px;
+  }
+  .rxhero {
+    background-image:
+      linear-gradient(90deg, #103f35fc 0%, #103f35dc 42%, #103f3510 100%),
+      url(../public/hero/4.jpg);
+  }
+}
+@media (max-width: 540px) {
+  .rx .rxmode {
+    gap: 11px;
+    padding: 15px;
+  }
+  .rxmode i {
+    width: 42px;
+    height: 45px;
+  }
+  .rxmode b {
+    font-size: 15px;
+  }
+  .rxstats {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .rxstats svg {
+    width: 16px;
+  }
+  .rxhero {
+    padding: 20px;
+    background-position: 65% center;
+  }
+  .rxhero > div {
+    width: 76%;
+  }
+  .rxhero p {
+    max-width: 185px;
+  }
+  .rx .rxbar {
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 20px;
+  }
+  .rxbar button {
+    padding: 9px 2px;
+    font-size: 13px;
+  }
+  .rx .rxtop {
+    font-size: 13px;
+  }
+  .rx h2 {
+    font-size: 19px;
+  }
+  .rxcard {
+    padding: 12px 16px;
+    margin-top: 12px;
+  }
+  .rxbody h2 {
+    font-size: 23px;
+  }
+  .rxbody {
+    min-height: 180px;
+  }
+  .rxrate button {
+    font-size: 12px;
+  }
+  .rxstudy .rxtop {
+    margin-bottom: 8px;
+  }
+  .rx .rxeyebrow {
+    font-size: 11px;
+  }
+  .rx .rxstats {
+    flex-wrap: wrap;
+  }
+  .rxstudy .rxbody p {
+    font-size: 15px;
+    margin: 4px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rxbody {
+    animation: none;
+  }
+}

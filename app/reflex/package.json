@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node lesson.test.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "1.91.0",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
